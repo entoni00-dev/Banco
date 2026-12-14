@@ -433,6 +433,11 @@ def privacy():
     return render_template("privacy.html")
 
 
+@app.route("/cookie")
+def cookie():
+    return render_template("cookie.html", session_days=app.config["PERMANENT_SESSION_LIFETIME"].days)
+
+
 @app.route("/register", methods=["GET", "POST"])
 def register():
     uni = active_university()
@@ -891,11 +896,11 @@ def security_headers(resp):
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
-    # script inline: solo l'onchange del selettore corso (_degree.html); font da Google Fonts
+    # script inline: solo l'onchange del selettore corso (_degree.html); font ospitati sul sito
     resp.headers.setdefault("Content-Security-Policy",
         "default-src 'self'; script-src 'self' 'unsafe-inline'; "
-        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-        "font-src https://fonts.gstatic.com; img-src 'self' data:; "
+        "style-src 'self' 'unsafe-inline'; "
+        "font-src 'self'; img-src 'self' data:; "
         "frame-ancestors 'none'; form-action 'self'; base-uri 'self'")
     if IS_PROD:
         resp.headers.setdefault("Strict-Transport-Security", "max-age=15552000")

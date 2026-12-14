@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% block title %}Cookie policy · Banco{% endblock %}{% block content %}
+<article class="legal">
+<p class="eyebrow">COOKIE POLICY</p>
+<h1>I cookie di Banco.</h1>
+<p class="meta">Ultimo aggiornamento: 14 dicembre 2026 · Ai sensi dell'art. 122 del Codice privacy (D.lgs. 196/2003) e delle Linee guida cookie del Garante privacy del 10 giugno 2021</p>
+
+<h2>In breve</h2>
+<p>Banco usa <strong>un solo cookie, tecnico</strong>, che serve a far funzionare il sito. Non usiamo cookie di profilazione, pubblicitari o di statistica, né cookie di terze parti. Per questo, come prevedono le regole del Garante, <strong>non ti chiediamo il consenso con un banner</strong>: per i cookie tecnici basta informarti, ed è quello che fa questa pagina.</p>
+
+<h2>Che cos'è un cookie</h2>
+<p>Un cookie è un piccolo file di testo che il sito salva nel tuo browser e che il browser rimanda al sito a ogni pagina. Serve, per esempio, a ricordare che hai già fatto l'accesso.</p>
+
+<h2>Il cookie che usiamo</h2>
+<table>
+<tr><th>Nome</th><th>Tipo</th><th>A cosa serve</th><th>Durata</th></tr>
+<tr><td><code>session</code></td><td>Tecnico, necessario. Lo imposta Banco (prima parte).</td>
+<td>Ti tiene collegato dopo l'accesso, protegge i moduli del sito da invii falsi fatti da altri siti (token anti-CSRF) e mostra i messaggi tra una pagina e l'altra (per esempio "Richiesta pubblicata").</td>
+<td>Se hai fatto l'accesso, fino a {{ session_days }} giorni (o finché esci con "Esci"). Altrimenti si cancella quando chiudi il browser.</td></tr>
+</table>
+<p>Il cookie è firmato, così nessuno può modificarlo, e viaggia solo su connessione sicura (HTTPS). Non contiene la tua password e non viene usato per seguirti su altri siti.</p>
+
+<h2>Niente terze parti</h2>
+<p>Banco non carica nulla da servizi esterni nelle sue pagine: niente pubblicità, niente social, niente statistiche. Anche <strong>i caratteri del sito sono ospitati sui nostri server</strong>, quindi il tuo browser non si collega a Google o ad altri fornitori per scaricarli.</p>
+<p>L'unico elemento esterno è il pulsante dello sponsor <strong>ASSI Ingegneria</strong> in fondo alle pagine: è un semplice link a Instagram e non installa nulla finché non lo clicchi. Se lo clicchi, entri sul sito di Instagram, che ha le sue regole su privacy e cookie.</p>
+
+<h2>Come gestire i cookie</h2>
+<p>Puoi cancellare o bloccare i cookie dalle impostazioni del tuo browser (Chrome, Safari, Firefox, Edge ecc.). Se blocchi il cookie <code>session</code> puoi comunque leggere le pagine pubbliche di Banco, ma non riuscirai ad accedere né a inviare i moduli.</p>
+
+<h2>Domande</h2>
+<p>Chi tratta i dati e quali diritti hai è spiegato nell'<a href="{{ url_for('privacy') }}">informativa privacy</a>.
+{% if CONTACT_EMAIL %}Per qualsiasi domanda scrivi a <a href="mailto:{{ CONTACT_EMAIL }}">{{ CONTACT_EMAIL }}</a>.{% endif %}
+Se in futuro aggiungeremo cookie diversi da quelli tecnici, aggiorneremo questa pagina e, prima di usarli, ti chiederemo il consenso.</p>
+</article>
+{% endblock %}

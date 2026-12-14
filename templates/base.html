@@ -5,9 +5,7 @@
   <title>{% block title %}Banco · studia in compagnia{% endblock %}</title>
   <meta name="description" content="Trova studenti della Federico II che preparano il tuo stesso esame.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231f3b2c'/><text x='50' y='72' font-size='70' text-anchor='middle' fill='%23e8b84b' font-family='Georgia'>B</text></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader-latin-opsz.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body class="{% if me %}logged{% endif %}">
@@ -44,6 +42,6 @@
 </nav>
 {% endif %}
 <footer><span>Banco — nato per studiare meglio, insieme. Progetto indipendente, non affiliato all'Università degli Studi di Napoli Federico II.</span>
-<span class="footer-right"><span class="footer-links"><a href="{{ url_for('privacy') }}">Privacy</a>{% if CONTACT_EMAIL %} · <a href="mailto:{{ CONTACT_EMAIL }}?subject=Assistenza%20Banco">Assistenza</a>{% endif %}</span>
+<span class="footer-right"><span class="footer-links"><a href="{{ url_for('privacy') }}">Privacy</a> · <a href="{{ url_for('cookie') }}">Cookie</a>{% if CONTACT_EMAIL %} · <a href="mailto:{{ CONTACT_EMAIL }}?subject=Assistenza%20Banco">Assistenza</a>{% endif %}</span>
 <a class="sponsor-btn" href="https://www.instagram.com/assingegneria/" target="_blank" rel="noopener noreferrer" title="ASSI Ingegneria su Instagram"><span>Con il sostegno di</span><img src="{{ url_for('static', filename='assi-ingegneria.svg') }}" alt="ASSI Ingegneria" width="30" height="29" loading="lazy"></a></span></footer>
 </body></html>
