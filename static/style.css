@@ -45,3 +45,4 @@ footer a.sponsor-btn:hover{border-color:var(--green);color:var(--green)}
 .code-input{font-size:34px;letter-spacing:10px;text-align:center;font-weight:600}
 .linklike{border:0;background:none;padding:0;color:var(--green);font:600 inherit "Work Sans",sans-serif;text-decoration:underline;cursor:pointer}
 .resend{margin-top:18px}
+.spam-tip{background:#fbf1d9;border-left:4px solid var(--yellow);padding:14px 18px;margin:22px 0 0;font-size:15px;line-height:1.5}
