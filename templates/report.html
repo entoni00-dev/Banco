@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Segnala · Banco{% endblock %}{% block content %}<div class="form-wrap"><p class="eyebrow">SEGNALA</p><h1>Segnala {{ other.name }}</h1>
+<p class="lead small">La segnalazione arriva solo a chi gestisce Banco. {{ other.name }} non saprà chi l'ha segnalato.{% if study %} Riguarda la richiesta <strong>{{ study.subject }}</strong>.{% endif %}</p>
+<form method="post" class="form-grid"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% if study %}<input type="hidden" name="r" value="{{ study.id }}">{% endif %}
+<fieldset class="wide"><legend>Cosa succede?</legend><div class="reasons">{% for key, label in reasons %}<label><input type="radio" name="reason" value="{{ key }}" required>{{ label }}</label>{% endfor %}</div></fieldset>
+<label class="wide">Raccontaci cosa è successo <small>facoltativo, max 500 caratteri</small><textarea name="note" maxlength="500" placeholder="Più dettagli ci dai, prima possiamo intervenire.">{{ note }}</textarea></label>
+<button class="btn primary">Invia segnalazione</button><a class="btn ghost" href="{{ url_for('feed') }}">Annulla</a></form>
+<p class="meta report-help">Se qualcuno ti minaccia o sei in pericolo, contatta subito le forze dell'ordine (112).</p></div>{% endblock %}
