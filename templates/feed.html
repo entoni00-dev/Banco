@@ -6,7 +6,7 @@
 <button class="btn dark">Filtra</button></form>
 {% if f.subject or f.mode or f.slot %}<p class="meta">{{ items|length }} risultati · <a href="{{ url_for('feed') }}">azzera filtri</a></p>{% endif %}
 <div class="register-list">{% for x in items %}
-<article class="row"><div class="avatar">{{ x.user.name[0]|upper }}</div><div class="grow"><div class="row-top"><h2>{{ x.subject }}</h2><span>{{ x.mode }}</span></div><p><strong>{{ x.user.name }}</strong> · {{ x.user.degree }} · {{ x.user.year }}° anno</p><p class="meta">{{ x.days }} · {{ x.time_slot }}{% if x.place %} · {{ x.place }}{% endif %}</p>{% if x.note %}<p class="note">“{{ x.note }}”</p>{% endif %}</div>
+<article class="row"><div class="avatar">{{ x.user.name[0]|upper }}</div><div class="grow"><div class="row-top"><h2>{{ x.subject }}</h2><span>{{ x.mode }}</span></div><p><strong>{{ x.user.name }}</strong> · {{ x.user.degree }} · {{ x.user.year }}° anno</p><p class="meta">{{ x.days }} · {{ x.time_slot }}{% if x.place %} · {{ x.place }}{% endif %}</p>{% if x.note %}<p class="note">“{{ x.note }}”</p>{% endif %}<a class="report-link" href="{{ url_for('report_user', user_id=x.user.id, r=x.id) }}">Segnala</a></div>
 {% if x.id in sent %}<span class="pill {{ sent[x.id] }}">{{ STATUS_LABELS[sent[x.id]] }}</span>
 {% else %}<form method="post" action="{{ url_for('send_contact', req_id=x.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn outline">Contatta</button></form>{% endif %}</article>
 {% else %}<div class="empty">Nessuna richiesta corrisponde ai filtri. <a href="{{ url_for('new_request') }}">Pubblicane una tu.</a></div>{% endfor %}</div>{% endblock %}
