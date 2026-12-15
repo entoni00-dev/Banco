@@ -4,6 +4,13 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{% block title %}Banco · studia in compagnia{% endblock %}</title>
   <meta name="description" content="Trova studenti della Federico II che preparano il tuo stesso esame.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Banco"><meta property="og:locale" content="it_IT">
+<meta property="og:title" content="{% if request.endpoint == 'index' %}Banco · Il prossimo esame non prepararlo da solo{% else %}{{ self.title() }}{% endif %}">
+<meta property="og:description" content="Trova studenti della Federico II che preparano il tuo stesso esame, negli stessi giorni e con il tuo ritmo. Gratis, con l'email istituzionale.">
+<meta property="og:url" content="https://bancostudenti.com{{ request.path }}">
+<meta property="og:image" content="https://bancostudenti.com/static/og-image.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Banco: il prossimo esame non prepararlo da solo. Pubblica, trova, connettiti.">
+<meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231f3b2c'/><text x='50' y='72' font-size='70' text-anchor='middle' fill='%23e8b84b' font-family='Georgia'>B</text></svg>">
   <link rel="preload" href="{{ url_for('static', filename='fonts/newsreader-latin-opsz.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
