@@ -68,3 +68,13 @@ footer a.sponsor-btn:hover{border-color:var(--green);color:var(--green)}
  body.logged.page-profile footer{display:none}
  .sponsor-card{max-width:none}
 }
+
+/* --- segnalazioni --- */
+.shell a.report-link{display:inline-block;margin-top:8px;font-size:12px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:2px}
+.shell a.report-link:hover{color:var(--terracotta)}
+.form-wrap a.btn{text-align:center}
+.reasons{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.reasons label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#fffdf7;padding:12px 14px;font-weight:500;font-size:14px;cursor:pointer}
+.reasons input{width:auto;margin:0}
+.reasons label:has(input:checked){border-color:var(--green)}
+.report-help{margin-top:22px}
