@@ -146,6 +146,20 @@ class Attempt(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow, index=True)
 
 
+class Report(db.Model):
+    """Segnalazione di un utente da parte di un altro. Chi è segnalato non sa chi l'ha segnalato."""
+    id = db.Column(db.Integer, primary_key=True)
+    reporter_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    reported_id = db.Column(db.Integer, db.ForeignKey("user.id"), nullable=False)
+    study_request_id = db.Column(db.Integer, db.ForeignKey("study_request.id", ondelete="SET NULL"))
+    reason = db.Column(db.String(20), nullable=False)
+    note = db.Column(db.String(500), default="")
+    handled = db.Column(db.Boolean, nullable=False, default=False)   # da segnare a mano dopo averla gestita
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    reporter = db.relationship("User", foreign_keys=[reporter_id])
+    reported = db.relationship("User", foreign_keys=[reported_id])
+
+
 # ---------------------------------------------------------------- limiti anti-abuso
 # (azione, chi) -> (massimo, finestra in minuti).
 # I limiti per IP sono larghi apposta: all'università centinaia di studenti escono
@@ -161,6 +175,8 @@ LIMITS = {
     ("code", "email"): (15, 60),     # codici sbagliati: 15 l'ora per account...
     ("code", "ip"): (100, 15),       # ...e 100 ogni 15 minuti per rete (wifi dell'ateneo)
     ("demo", "ip"): (30, 60),
+    ("report", "email"): (10, 60),   # segnalazioni: 10 l'ora per account
+    ("report", "ip"): (40, 60),
 }
 
 
@@ -861,6 +877,76 @@ def contact_action(cid, action):
                % (me.name, cr.study_request.subject), "Apri i contatti", "contacts")
     flash("Contatto sbloccato." if action == "accepted" else "Richiesta rifiutata.", "success")
     return redirect(url_for("contacts"))
+
+
+REPORT_REASONS = [
+    ("falso", "Profilo falso o non è uno studente"),
+    ("molestie", "Messaggi offensivi, molesti o minacciosi"),
+    ("spam", "Spam, pubblicità o vendita di qualcosa"),
+    ("contenuto", "Contenuto inappropriato nella richiesta o nel profilo"),
+    ("altro", "Altro"),
+]
+
+
+def can_see(me, other):
+    """Si può segnalare solo chi si vede: una sua richiesta attiva in bacheca o un contatto in comune."""
+    if me.is_demo != other.is_demo:
+        return False
+    if StudyRequest.query.filter_by(user_id=other.id, active=True).first():
+        return True
+    return ContactRequest.query.filter(
+        ((ContactRequest.sender_id == me.id) & (ContactRequest.receiver_id == other.id)) |
+        ((ContactRequest.sender_id == other.id) & (ContactRequest.receiver_id == me.id))).first() is not None
+
+
+@app.route("/segnala/<int:user_id>", methods=["GET", "POST"])
+@login_required
+def report_user(user_id):
+    me = current_user()
+    other = db.session.get(User, user_id) or abort(404)
+    if other.id == me.id or not can_see(me, other):
+        abort(404)
+    raw = request.values.get("r", "")
+    study = db.session.get(StudyRequest, int(raw)) if raw.isdigit() else None
+    if study and study.user_id != other.id:
+        study = None
+    reasons = dict(REPORT_REASONS)
+    if request.method == "POST":
+        reason = request.form.get("reason", "")
+        note = clean("note", 500)
+        if reason not in reasons:
+            flash("Scegli il motivo della segnalazione.", "error")
+            return render_template("report.html", other=other, study=study, reasons=REPORT_REASONS, note=note)
+        if me.is_demo:
+            flash("In demo le segnalazioni non vengono inviate.", "success")
+            return redirect(url_for("feed"))
+        if too_many("report", me.email):
+            flash("Hai inviato molte segnalazioni in poco tempo. Riprova più tardi o scrivici.", "error")
+            return redirect(url_for("feed"))
+        record("report", me.email)
+        rep = Report(reporter_id=me.id, reported_id=other.id, study_request_id=study.id if study else None,
+                     reason=reason, note=note)
+        db.session.add(rep)
+        db.session.commit()
+        n = Report.query.filter_by(reported_id=other.id).count()
+        lines = [
+            "Motivo: %s" % reasons[reason],
+            "Segnalato: %s <%s> (id %s, %s, %s° anno) · segnalazioni ricevute in tutto: %s"
+            % (other.name, other.email, other.id, other.degree, other.year, n),
+            "Richiesta: %s" % ("%s · %s (id %s, %s)" % (study.subject, study.note or "senza nota", study.id,
+                                                       "attiva" if study.active else "chiusa")
+                               if study else "nessuna (dai contatti)"),
+            "Nota di chi segnala: %s" % (note or "nessuna"),
+            "Segnalato da: %s <%s> (id %s)" % (me.name, me.email, me.id),
+            "Segnalazione n. %s del %s UTC" % (rep.id, rep.created_at.strftime("%d/%m/%Y %H:%M")),
+        ]
+        text_html = Markup("<br>").join(lines)   # join escapa ogni riga: i testi arrivano dagli utenti
+        send_email(CONTACT_EMAIL, "Segnalazione su Banco: %s" % reasons[reason],
+                   email_layout("Nuova segnalazione", text_html))
+        flash("Grazie, segnalazione inviata. La leggiamo noi: %s non saprà chi l'ha segnalato." % other.name,
+              "success")
+        return redirect(url_for("feed"))
+    return render_template("report.html", other=other, study=study, reasons=REPORT_REASONS, note="")
 
 
 @app.route("/profile", methods=["GET", "POST"])
