@@ -52,3 +52,19 @@ footer a.sponsor-btn:hover{border-color:var(--green);color:var(--green)}
 .linklike{border:0;background:none;padding:0;color:var(--green);font:600 inherit "Work Sans",sans-serif;text-decoration:underline;cursor:pointer}
 .resend{margin-top:18px}
 .spam-tip{background:#fbf1d9;border-left:4px solid var(--yellow);padding:14px 18px;margin:22px 0 0;font-size:15px;line-height:1.5}
+
+/* --- sponsor su telefono e nel profilo --- */
+.sponsor-card{display:flex;align-items:center;gap:14px;margin:34px 0 8px;padding:16px 18px;max-width:440px;border:1px solid var(--line);background:#fffdf7;text-decoration:none;color:var(--ink)}
+.sponsor-card:hover{border-color:var(--green)}
+.sponsor-card img{display:block;height:42px;width:auto}
+.sponsor-card span{display:flex;flex-direction:column;gap:2px}
+.sponsor-card small{color:var(--muted);font-size:12px;font-weight:600}
+.sponsor-card b{font-size:17px}
+.sponsor-card em{font-style:normal;color:var(--green);font-size:13px;font-weight:600}
+.page-profile footer .sponsor-btn{display:none}
+@media(max-width:800px){
+ body.logged footer{display:flex;justify-content:center;padding:16px 6vw}
+ body.logged footer>span:first-child,body.logged footer .footer-links{display:none}
+ body.logged.page-profile footer{display:none}
+ .sponsor-card{max-width:none}
+}
