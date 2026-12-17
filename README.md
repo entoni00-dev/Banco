@@ -9,8 +9,8 @@ Web app per trovare compagni di studio alla Federico II.
 - **Conferma dell'email**: alla registrazione arriva un codice a 6 cifre (valido 15 minuti, salvato solo come impronta HMAC, max 5 tentativi per codice, poi se ne chiede uno nuovo). Finché non lo inserisci puoi guardare la bacheca ma non pubblicare né contattare. "Rimanda il codice" max 3 volte l'ora e il codice precedente smette di valere. I vecchi link di conferma già spediti funzionano ancora. Anche il recupero password conferma l'email, e cambiando password le altre sessioni aperte si chiudono (così chi si era registrato con l'email di un altro viene buttato fuori)
 - Pagina **/privacy** (informativa GDPR), link Privacy/Assistenza nel footer e nel profilo, dicitura "non affiliato alla Federico II"
 - Email di avviso quando qualcuno ti chiede di studiare insieme e quando accetta
-- Pubblicazione richieste di studio (materia, giorni, fascia, modalità, luogo, nota)
-- Bacheca filtrabile per materia, modalità e orario
+- Pubblicazione richieste di studio (materia, professore, giorni, fascia, modalità, luogo, nota)
+- Bacheca filtrabile per materia o professore, modalità e orario
 - Richiesta di contatto → l'altro accetta o rifiuta → il contatto si sblocca solo dopo l'accettazione
 - Chiudi / riapri / elimina le tue richieste
 - Menu in basso su telefono, contatore delle richieste in attesa

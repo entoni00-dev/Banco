@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 import urllib.request
@@ -17,7 +18,7 @@ from markupsafe import Markup, escape
 from flask import (Flask, abort, flash, redirect, render_template, request,
                    session, url_for)
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import inspect, text
+from sqlalchemy import inspect, or_, text
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -73,6 +74,8 @@ SLOTS = ["Mattina", "Pomeriggio", "Sera"]
 MODES = ["Presenza", "Online"]
 STATUS_LABELS = {"pending": "In attesa", "accepted": "Accettata", "rejected": "Rifiutata"}
 DEMO_DOMAIN = "demo.banco"
+# parole che nella ricerca non contano: "Metodi con il prof. De Maio" cerca metodi + de + maio
+SEARCH_SKIP = {"con", "il", "la", "prof", "ssa", "professore", "professoressa", "docente"}
 
 
 # ---------------------------------------------------------------- modelli
@@ -115,6 +118,7 @@ class User(db.Model):
 class StudyRequest(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     subject = db.Column(db.String(120), nullable=False)
+    professor = db.Column(db.String(80), default="")   # facoltativo; vuoto (NULL) nelle richieste vecchie
     days = db.Column(db.String(100), nullable=False)
     time_slot = db.Column(db.String(30), nullable=False)
     mode = db.Column(db.String(20), nullable=False)
@@ -740,12 +744,17 @@ def demo_login():
 @login_required
 def feed():
     me = current_user()
-    q = StudyRequest.query.filter(StudyRequest.active.is_(True), StudyRequest.user_id != me.id)
-    subject = request.args.get("subject", "").strip()
+    # anche le proprie: in bacheca compaiono con l'etichetta "La tua richiesta"
+    q = StudyRequest.query.filter(StudyRequest.active.is_(True))
+    subject = request.args.get("subject", "").strip()[:120]
     mode = request.args.get("mode", "").strip()
     slot = request.args.get("slot", "").strip()
-    if subject:
-        q = q.filter(StudyRequest.subject.ilike("%" + subject + "%"))
+    # ogni parola cercata deve stare nella materia o nel professore, in qualsiasi ordine;
+    # apostrofi (' o ’) e punteggiatura non contano
+    for word in re.findall(r"\w+", subject):
+        if word.lower() not in SEARCH_SKIP:
+            q = q.filter(or_(StudyRequest.subject.icontains(word, autoescape=True),
+                             StudyRequest.professor.icontains(word, autoescape=True)))
     if mode in MODES:
         q = q.filter_by(mode=mode)
     if slot in SLOTS:
@@ -753,7 +762,8 @@ def feed():
     # gli ospiti demo vedono solo i profili demo; gli utenti veri solo quelli veri
     q = q.join(User, StudyRequest.user_id == User.id)
     if me.is_demo:
-        q = q.filter(User.email.like("studente%@" + DEMO_DOMAIN))   # niente richieste di altri ospiti
+        # niente richieste di altri ospiti
+        q = q.filter(or_(User.email.like("studente%@" + DEMO_DOMAIN), User.id == me.id))
     else:
         q = q.filter(~User.email.like("%@" + DEMO_DOMAIN))
     items = q.order_by(StudyRequest.created_at.desc()).all()
@@ -781,7 +791,8 @@ def new_request():
         if error:
             flash(error, "error")
             return render_template("new_request.html", form=request.form, sel_days=days)
-        db.session.add(StudyRequest(subject=subject, days=", ".join(days), time_slot=slot, mode=mode,
+        db.session.add(StudyRequest(subject=subject, professor=clean("professor", 80),
+                                    days=", ".join(days), time_slot=slot, mode=mode,
                                     place=clean("place", 120), note=clean("note", 220), user=me))
         db.session.commit()
         flash("Richiesta pubblicata.", "success")
@@ -933,7 +944,8 @@ def report_user(user_id):
             "Motivo: %s" % reasons[reason],
             "Segnalato: %s <%s> (id %s, %s, %s° anno) · segnalazioni ricevute in tutto: %s"
             % (other.name, other.email, other.id, other.degree, other.year, n),
-            "Richiesta: %s" % ("%s · %s (id %s, %s)" % (study.subject, study.note or "senza nota", study.id,
+            "Richiesta: %s" % ("%s · docente: %s · %s (id %s, %s)" % (study.subject, study.professor or "non indicato",
+                                                       study.note or "senza nota", study.id,
                                                        "attiva" if study.active else "chiusa")
                                if study else "nessuna (dai contatti)"),
             "Nota di chi segnala: %s" % (note or "nessuna"),
@@ -1003,24 +1015,25 @@ def error_page(e):
 # ---------------------------------------------------------------- avvio
 def migrate():
     """Aggiunge le colonne nuove a un database già esistente (create_all crea solo tabelle mancanti)."""
-    cols = {c["name"] for c in inspect(db.engine).get_columns("user")}
     new_cols = [
         # gli account creati prima della verifica restano validi: li consideriamo confermati
-        ("email_verified", "BOOLEAN NOT NULL DEFAULT TRUE"),
-        ("verify_code_hash", "VARCHAR(64)"),
-        ("verify_code_expires", "TIMESTAMP"),
-        ("verify_code_tries", "INTEGER NOT NULL DEFAULT 0"),
-        ("verify_code_window", "INTEGER"),
+        ("user", "email_verified", "BOOLEAN NOT NULL DEFAULT TRUE"),
+        ("user", "verify_code_hash", "VARCHAR(64)"),
+        ("user", "verify_code_expires", "TIMESTAMP"),
+        ("user", "verify_code_tries", "INTEGER NOT NULL DEFAULT 0"),
+        ("user", "verify_code_window", "INTEGER"),
+        ("study_request", "professor", "VARCHAR(80)"),
     ]
-    for name, ddl in new_cols:
-        if name in cols:
+    cols = {t: {c["name"] for c in inspect(db.engine).get_columns(t)} for t in {row[0] for row in new_cols}}
+    for table, name, ddl in new_cols:
+        if name in cols[table]:
             continue
         try:
             with db.engine.begin() as conn:
-                conn.execute(text('ALTER TABLE "user" ADD COLUMN %s %s' % (name, ddl)))
-            app.logger.warning("Migrazione: aggiunta colonna user.%s", name)
+                conn.execute(text('ALTER TABLE "%s" ADD COLUMN %s %s' % (table, name, ddl)))
+            app.logger.warning("Migrazione: aggiunta colonna %s.%s", table, name)
         except Exception as exc:   # es. un altro processo l'ha appena aggiunta
-            app.logger.warning("Migrazione user.%s non eseguita: %s", name, exc)
+            app.logger.warning("Migrazione %s.%s non eseguita: %s", table, name, exc)
 
 
 with app.app_context():
